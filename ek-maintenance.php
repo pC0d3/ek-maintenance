@@ -6,7 +6,7 @@
  * @wordpress-plugin
  * Plugin Name:       EK Maintenance
  * Description:       One-click maintenance mode. Adds a toggle to the admin bar; visitors get a branded holding page served with HTTP 503 while administrators keep browsing the live site.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Thanos Papakonstantinou
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
@@ -22,17 +22,15 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 define( 'EK_MAINTENANCE_PATH', plugin_dir_path( __FILE__ ) );
+define( 'EK_MAINTENANCE_URL', plugin_dir_url( __FILE__ ) );
 define( 'EK_MAINTENANCE_OPTION', 'ek_maintenance_active' );
 
-// Same attachment ek-admin uses for the login logo. Media lives on production, so
-// this resolves to a real image on the live host and to nothing locally.
+// The brand mark: the same attachment ek-admin uses for the login logo and the
+// theme uses as its custom logo. Pinned by ID rather than read from the theme's
+// custom_logo setting, so the holding page does not depend on the active theme.
+// Media lives on production, so this resolves to a real image on the live host
+// and may resolve to nothing locally; the typeset wordmark shows either way.
 define( 'EK_MAINTENANCE_LOGO_ID', 42672 );
-
-// Shown on the holding page. The email defaults to the site admin address; set a
-// public one here if that is not the address customers should write to. Leave the
-// phone empty to hide that line entirely.
-define( 'EK_MAINTENANCE_CONTACT_EMAIL', '' );
-define( 'EK_MAINTENANCE_CONTACT_PHONE', '' );
 
 function ek_maintenance_capability(): string
 {
@@ -55,17 +53,6 @@ function ek_maintenance_toggle_url(): string
         admin_url( 'admin-post.php?action=ek_maintenance_toggle' ),
         'ek_maintenance_toggle'
     );
-}
-
-function ek_maintenance_contact_email(): string
-{
-    $email = EK_MAINTENANCE_CONTACT_EMAIL;
-
-    if ( '' === $email ) {
-        $email = (string) get_option( 'admin_email', '' );
-    }
-
-    return is_email( $email ) ? $email : '';
 }
 
 /**
